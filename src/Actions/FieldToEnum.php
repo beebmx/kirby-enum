@@ -4,6 +4,7 @@ namespace Beebmx\KirbyEnum\Actions;
 
 use Beebmx\KirbyEnum\Exceptions\InvalidEnumException;
 use Kirby\Cms\Page;
+use Kirby\Cms\Site;
 use Kirby\Content\Field;
 use Kirby\Toolkit\Str;
 use ReflectionEnum;
@@ -26,7 +27,7 @@ class FieldToEnum
         return $this->getCaseBy($blueprint['enum'] ?? null, $field->value);
     }
 
-    protected function getField(?Page $page, Field $field): ?array
+    protected function getField(Page|Site|null $page, Field $field): ?array
     {
         if ($page === null) {
             return null;
