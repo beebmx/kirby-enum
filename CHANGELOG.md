@@ -2,6 +2,11 @@
 
 All notable changes to `Enum` will be documented in this file.
 
+## 2.1.0 - 2026-11-29
+
+- Add `toCase()` and `toCases()` field methods
+- Keep `toEnumCase()` and `toEnumCases()` as aliases of `toCase()` and `toCases()`
+
 ## 2.0.0 - 2026-11-29
 
 - Add support for Kirby 6 (Kirby 4 and 5 are still supported by 1.x)

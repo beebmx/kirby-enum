@@ -141,7 +141,7 @@ enum Network: string implements HasLabel
 ```php
 <?php
 
-$status = $page->enum()->toEnumCase();
+$status = $page->enum()->toCase();
 
 $status->value; // 'active'
 $status->name; // 'Active'
@@ -152,29 +152,29 @@ If you have implemented custom methods in your `enum` class, you can call them a
 ```php
 <?php
 
-$network = $page->network()->toEnumCase();
+$network = $page->network()->toCase();
 
 $network->toIcon();
 ```
 
 > [!NOTE]
-> `toEnumCase()` returns `null` when the field is empty, when the value is not a case of the `enum`
+> `toCase()` returns `null` when the field is empty, when the value is not a case of the `enum`
 > or when it's not an `enum` field in the blueprint.
 
 ### Multiple values
 
-When you display the field `as` `checkboxes`, `multiselect` or `tags`, use `toEnumCases()` to retrieve an array of `enum cases`:
+When you display the field `as` `checkboxes`, `multiselect` or `tags`, use `toCases()` to retrieve an array of `enum cases`:
 
 ```php
 <?php
 
-foreach ($page->networks()->toEnumCases() as $network) {
+foreach ($page->networks()->toCases() as $network) {
     echo $network->toLabel();
 }
 ```
 
 > [!NOTE]
-> `toEnumCases()` returns an empty array when the field is empty, and skips the values that are not cases of the `enum`.
+> `toCases()` returns an empty array when the field is empty, and skips the values that are not cases of the `enum`.
 > It uses the `separator` of the field when it's set (`tags`).
 
 ### Nested fields
@@ -195,7 +195,7 @@ fields:
 <?php
 
 foreach ($page->articles()->toStructure() as $article) {
-    $status = $article->status()->toEnumCase();
+    $status = $article->status()->toCase();
 }
 ```
 
@@ -207,12 +207,12 @@ foreach ($page->articles()->toStructure() as $article) {
 > [!WARNING]
 > The `entries` field is not supported, it only accepts a fixed list of Kirby field types.
 > For a list of `enum` values use a single `enum` field `as` `multiselect`, `tags` or `checkboxes` with
-> [`toEnumCases()`](#multiple-values), or a `structure` field with an `enum` field inside.
+> [`toCases()`](#multiple-values), or a `structure` field with an `enum` field inside.
 
 ## Upgrading from 1.x
 
 Kirby 6 comes with its own [`toEnum()`](https://getkirby.com/docs/reference/templates/field-methods/to-enum) field method,
-and core field methods can't be replaced by plugins, so the field method of this plugin is now `toEnumCase()`:
+and core field methods can't be replaced by plugins, so the field method of this plugin is now `toCase()`:
 
 ```php
 <?php
@@ -221,10 +221,10 @@ and core field methods can't be replaced by plugins, so the field method of this
 $status = $page->enum()->toEnum();
 
 // 2.x
-$status = $page->enum()->toEnumCase();
+$status = $page->enum()->toCase();
 ```
 
-`toEnumCase()` reads the `enum` from the blueprint, so it works with plain enums and with methods like `App\Enums\Status::published()`.
+`toCase()` reads the `enum` from the blueprint, so it works with plain enums and with methods like `App\Enums\Status::published()`.
 Kirby's `toEnum()` needs the `enum` class and only works with backed enums:
 
 ```php

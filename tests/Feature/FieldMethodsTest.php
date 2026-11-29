@@ -41,7 +41,7 @@ dataset('enums', [
 it('returns the enum case of a page field', function (string $enum, string $value, UnitEnum $case) {
     $page = enumPage(['level' => ['type' => 'enum', 'enum' => $enum]], ['level' => $value]);
 
-    expect($page->level()->toEnumCase())->toBe($case);
+    expect($page->level()->toCase())->toBe($case);
 })->with('enums');
 
 it('returns the enum case of a site field', function () {
@@ -49,7 +49,7 @@ it('returns the enum case of a site field', function () {
         'blueprints' => ['site' => ['fields' => ['status' => ['type' => 'enum', 'enum' => Status::class]]]],
     ]);
 
-    expect((new Field(site(), 'status', 'published'))->toEnumCase())->toBe(Status::Published);
+    expect((new Field(site(), 'status', 'published'))->toCase())->toBe(Status::Published);
 });
 
 it('returns the enum case of a user field', function () {
@@ -65,7 +65,7 @@ it('returns the enum case of a user field', function () {
         'content' => ['details' => Data::encode(['level' => 'published'], 'yaml')],
     ]);
 
-    expect($user->details()->toObject()->level()->toEnumCase())->toBe(Status::Published);
+    expect($user->details()->toObject()->level()->toCase())->toBe(Status::Published);
 });
 
 it('returns null without a parent, an enum field or a value', function () {
@@ -74,16 +74,16 @@ it('returns null without a parent, an enum field or a value', function () {
         'title' => ['type' => 'text'],
     ], ['level' => '', 'title' => 'Title']);
 
-    expect((new Field(null, 'status', 'published'))->toEnumCase())->toBeNull()
-        ->and($page->title()->toEnumCase())->toBeNull()
-        ->and($page->level()->toEnumCase())->toBeNull()
-        ->and($page->missing()->toEnumCase())->toBeNull();
+    expect((new Field(null, 'status', 'published'))->toCase())->toBeNull()
+        ->and($page->title()->toCase())->toBeNull()
+        ->and($page->level()->toCase())->toBeNull()
+        ->and($page->missing()->toCase())->toBeNull();
 });
 
 it('returns null for values that are not cases of the enum', function (string $enum, string $value) {
     $page = enumPage(['level' => ['type' => 'enum', 'enum' => $enum]], ['level' => $value]);
 
-    expect($page->level()->toEnumCase())->toBeNull();
+    expect($page->level()->toCase())->toBeNull();
 })->with([
     [Status::class, 'removed'],
     [StatusInt::class, '9'],
@@ -95,7 +95,7 @@ it('returns the enum cases of fields with multiple values', function (string $as
         'levels' => ['type' => 'enum', 'enum' => Status::class, 'as' => $as, ...$props],
     ], ['levels' => $value]);
 
-    expect($page->levels()->toEnumCases())->toBe([Status::Draft, Status::Published]);
+    expect($page->levels()->toCases())->toBe([Status::Draft, Status::Published]);
 })->with([
     ['checkboxes', 'draft, published'],
     ['multiselect', 'draft, published'],
@@ -111,7 +111,7 @@ it('returns the enum cases of nested fields with multiple values', function () {
         ]],
     ], ['entries' => [['levels' => 'Draft, Published']]]);
 
-    expect($page->entries()->toStructure()->first()->levels()->toEnumCases())
+    expect($page->entries()->toStructure()->first()->levels()->toCases())
         ->toBe([StatusPlain::Draft, StatusPlain::Published]);
 });
 
@@ -121,9 +121,21 @@ it('returns an empty array without an enum field or a value', function () {
         'title' => ['type' => 'text'],
     ], ['levels' => '', 'title' => 'Title']);
 
-    expect($page->levels()->toEnumCases())->toBe([])
-        ->and($page->title()->toEnumCases())->toBe([])
-        ->and((new Field(null, 'levels', 'draft'))->toEnumCases())->toBe([]);
+    expect($page->levels()->toCases())->toBe([])
+        ->and($page->title()->toCases())->toBe([])
+        ->and((new Field(null, 'levels', 'draft'))->toCases())->toBe([]);
+});
+
+it('keeps toEnumCase and toEnumCases as aliases', function () {
+    $page = enumPage([
+        'level' => ['type' => 'enum', 'enum' => Status::class],
+        'levels' => ['type' => 'enum', 'enum' => Status::class, 'as' => 'checkboxes'],
+    ], ['level' => 'published', 'levels' => 'draft, published']);
+
+    expect($page->level()->toEnumCase())->toBe(Status::Published)
+        ->and($page->levels()->toEnumCases())->toBe([Status::Draft, Status::Published])
+        ->and($page->missing()->toEnumCase())->toBeNull()
+        ->and($page->missing()->toEnumCases())->toBe([]);
 });
 
 it('keeps the Kirby core toEnum method', function () {
@@ -142,8 +154,8 @@ describe('nested fields', function () {
             'details' => ['level' => $value],
         ]);
 
-        expect($page->entries()->toStructure()->first()->state()->toEnumCase())->toBe($case)
-            ->and($page->details()->toObject()->level()->toEnumCase())->toBe($case);
+        expect($page->entries()->toStructure()->first()->state()->toCase())->toBe($case)
+            ->and($page->details()->toObject()->level()->toCase())->toBe($case);
     })->with('enums');
 
     it('returns the enum case of deeply nested fields', function () {
@@ -162,7 +174,7 @@ describe('nested fields', function () {
             ->entries()->toStructure()->first()
             ->state();
 
-        expect($field->toEnumCase())->toBe(Status::Published);
+        expect($field->toCase())->toBe(Status::Published);
     });
 
     it('resolves extended field blueprints', function () {
@@ -174,7 +186,7 @@ describe('nested fields', function () {
             'details' => ['type' => 'object', 'fields' => ['state' => 'fields/state']],
         ], ['details' => ['state' => 'published']]);
 
-        expect($page->details()->toObject()->state()->toEnumCase())->toBe(Status::Published);
+        expect($page->details()->toObject()->state()->toCase())->toBe(Status::Published);
     });
 
     it('prefers a top level field over a nested one with the same name', function () {
@@ -183,7 +195,7 @@ describe('nested fields', function () {
             'details' => ['type' => 'object', 'fields' => ['state' => ['type' => 'enum', 'enum' => Status::class]]],
         ], ['state' => 'Published']);
 
-        expect($page->state()->toEnumCase())->toBe(StatusPlain::Published);
+        expect($page->state()->toCase())->toBe(StatusPlain::Published);
     });
 
     it('returns null for empty nested values', function () {
@@ -191,7 +203,7 @@ describe('nested fields', function () {
             'details' => ['type' => 'object', 'fields' => ['state' => ['type' => 'enum', 'enum' => Status::class]]],
         ], ['details' => ['state' => '']]);
 
-        expect($page->details()->toObject()->state()->toEnumCase())->toBeNull();
+        expect($page->details()->toObject()->state()->toCase())->toBeNull();
     });
 
     it('returns the enum case inside blocks and layouts', function (string $type) {
@@ -213,7 +225,7 @@ describe('nested fields', function () {
             ? $page->body()->toBlocks()->first()
             : $page->body()->toLayouts()->first()->columns()->first()->blocks()->first();
 
-        expect($block->state()->toEnumCase())->toBe(Status::Published);
+        expect($block->state()->toCase())->toBe(Status::Published);
     })->with(['blocks', 'layout']);
 
     it('returns the enum case of layout settings', function () {
@@ -224,7 +236,7 @@ describe('nested fields', function () {
             ],
         ], ['body' => json_encode([['id' => 'layout', 'attrs' => ['level' => 'published'], 'columns' => []]])]);
 
-        expect($page->body()->toLayouts()->first()->level()->toEnumCase())->toBe(Status::Published);
+        expect($page->body()->toLayouts()->first()->level()->toCase())->toBe(Status::Published);
     });
 
     it('returns the enum case of blocks from the blocks.fieldsets option', function () {
@@ -238,7 +250,7 @@ describe('nested fields', function () {
             'body' => json_encode([['id' => 'block', 'type' => 'notice', 'content' => ['level' => 'published']]]),
         ]);
 
-        expect($page->body()->toBlocks()->first()->level()->toEnumCase())->toBe(Status::Published);
+        expect($page->body()->toBlocks()->first()->level()->toCase())->toBe(Status::Published);
     });
 
     it('handles blocks that reference themselves', function () {
@@ -258,6 +270,6 @@ describe('nested fields', function () {
 
         $field = $page->tree()->toBlocks()->first()->children()->toBlocks()->first()->state();
 
-        expect($field->toEnumCase())->toBe(Status::Published);
+        expect($field->toCase())->toBe(Status::Published);
     });
 });
