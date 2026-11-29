@@ -15,11 +15,22 @@
 
 ## Overview
 
-- [1. Installation](#installation)
-- [2. Field properties](#field-properties)
-- [3. Usage in templates](#usage-in-templates)
-- [4. License](#license)
-- [5. Credits](#credits)
+- [1. Compatibility](#compatibility)
+- [2. Installation](#installation)
+- [3. Field properties](#field-properties)
+- [4. Usage in templates](#usage-in-templates)
+- [5. Upgrading from 1.x](#upgrading-from-1x)
+- [6. License](#license)
+- [7. Credits](#credits)
+
+## Compatibility
+
+| Version       | Kirby 4 | Kirby 5 | Kirby 6 | PHP   |
+|---------------|:-------:|:-------:|:-------:|-------|
+| 2.x           |    ❌    |    ❌    |    ✅    | 8.4+  |
+| 1.0.0 – 1.0.3 |    ✅    |    ✅    |    ❌    | 8.2+¹ |
+
+¹ The `toEnum()` field method of 1.x requires PHP 8.4.
 
 ## Installation
 
@@ -93,6 +104,7 @@ Here's the list of the available options for the `enum` field:
 
 > [!NOTE]
 > You can set fields properties of every field to customize the behavior of the `enum` field.
+> When you use `as: tags`, only the `enum` cases are accepted (`accept: options`).
 
 ### Labels
 
@@ -129,7 +141,7 @@ enum Network: string implements HasLabel
 ```php
 <?php
 
-$status = $page->enum()->toEnum();
+$status = $page->enum()->toEnumCase();
 
 $status->value; // 'active'
 $status->name; // 'Active'
@@ -140,9 +152,85 @@ If you have implemented custom methods in your `enum` class, you can call them a
 ```php
 <?php
 
-$network = $page->network()->toEnum();
+$network = $page->network()->toEnumCase();
 
 $network->toIcon();
+```
+
+> [!NOTE]
+> `toEnumCase()` returns `null` when the field is empty, when the value is not a case of the `enum`
+> or when it's not an `enum` field in the blueprint.
+
+### Multiple values
+
+When you display the field `as` `checkboxes`, `multiselect` or `tags`, use `toEnumCases()` to retrieve an array of `enum cases`:
+
+```php
+<?php
+
+foreach ($page->networks()->toEnumCases() as $network) {
+    echo $network->toLabel();
+}
+```
+
+> [!NOTE]
+> `toEnumCases()` returns an empty array when the field is empty, and skips the values that are not cases of the `enum`.
+> It uses the `separator` of the field when it's set (`tags`).
+
+### Nested fields
+
+You can also use `enum` fields inside `structure`, `object`, `blocks` and `layout` fields:
+
+```yaml
+fields:
+  articles:
+    type: structure
+    fields:
+      status:
+        type: enum
+        enum: App\Enums\Status
+```
+
+```php
+<?php
+
+foreach ($page->articles()->toStructure() as $article) {
+    $status = $article->status()->toEnumCase();
+}
+```
+
+> [!NOTE]
+> Nested content fields only know their page (or site, file or user), not the field they are inside,
+> so the `enum` field is found by its name. If you use the same field name with different `enum` classes,
+> give them different names. A top level field always wins over a nested one with the same name.
+
+> [!WARNING]
+> The `entries` field is not supported, it only accepts a fixed list of Kirby field types.
+> For a list of `enum` values use a single `enum` field `as` `multiselect`, `tags` or `checkboxes` with
+> [`toEnumCases()`](#multiple-values), or a `structure` field with an `enum` field inside.
+
+## Upgrading from 1.x
+
+Kirby 6 comes with its own [`toEnum()`](https://getkirby.com/docs/reference/templates/field-methods/to-enum) field method,
+and core field methods can't be replaced by plugins, so the field method of this plugin is now `toEnumCase()`:
+
+```php
+<?php
+
+// 1.x
+$status = $page->enum()->toEnum();
+
+// 2.x
+$status = $page->enum()->toEnumCase();
+```
+
+`toEnumCase()` reads the `enum` from the blueprint, so it works with plain enums and with methods like `App\Enums\Status::published()`.
+Kirby's `toEnum()` needs the `enum` class and only works with backed enums:
+
+```php
+<?php
+
+$status = $page->enum()->toEnum(App\Enums\Status::class);
 ```
 
 ## License

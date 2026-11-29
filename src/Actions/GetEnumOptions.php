@@ -5,7 +5,6 @@ namespace Beebmx\KirbyEnum\Actions;
 use Beebmx\KirbyEnum\Contracts\HasLabel;
 use Beebmx\KirbyEnum\Exceptions\InvalidEnumException;
 use Beebmx\KirbyEnum\Exceptions\InvalidEnumMethodException;
-use Kirby\Form\Field;
 use Kirby\Toolkit\Collection;
 use Kirby\Toolkit\Str;
 use ReflectionEnum;
@@ -16,10 +15,10 @@ class GetEnumOptions
     /**
      * @throws InvalidEnumException|InvalidEnumMethodException|ReflectionException
      */
-    public function __invoke(Field $field): array
+    public function __invoke(?string $enum): array
     {
         [$enum, $method] = array_pad(
-            explode('::', $field->enum),
+            explode('::', $enum ?? ''),
             2,
             null
         );

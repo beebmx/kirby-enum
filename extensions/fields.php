@@ -1,7 +1,7 @@
 <?php
 
-use Beebmx\KirbyEnum\Actions\MakeEnumField;
+use Beebmx\KirbyEnum\Fields\EnumField;
 
 return [
-    'enum' => (new MakeEnumField)(),
+    'enum' => EnumField::class,
 ];

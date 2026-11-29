@@ -7,6 +7,7 @@
 .DS_Store
 .php-cs-fixer.cache
 .php_cs.cache
+.nvmrc
 
 # npm modules
 /node_modules
@@ -25,7 +26,7 @@ phpunit.xml
 .cache
 
 # kirbyup temp development entry
-/index.dev.mjs
+/index.dev.*
 
 # Fixtures
 /tests/Fixtures/site/plugins

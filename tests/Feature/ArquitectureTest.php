@@ -9,5 +9,5 @@ arch()
     ->toHaveSuffix('Exception');
 
 arch('app')
-    ->expect('App\Actions')
+    ->expect('Beebmx\KirbyEnum\Actions')
     ->toBeInvokable();

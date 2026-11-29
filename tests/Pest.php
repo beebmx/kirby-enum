@@ -11,9 +11,11 @@
 |
 */
 
+use Beebmx\KirbyEnum\Fields\EnumField;
 use Kirby\Cms\App;
+use Tests\TestCase;
 
-pest()->extend(Tests\TestCase::class)->in('Feature');
+pest()->extend(TestCase::class)->in('Feature');
 
 /*
 |--------------------------------------------------------------------------
@@ -37,5 +39,12 @@ function App(array $roots = [], array $options = []): App
             'site' => $site = $base.'/site',
         ], $roots),
         'fields' => require dirname(__DIR__).'/extensions/fields.php',
+        'fieldMethods' => require dirname(__DIR__).'/extensions/fieldMethods.php',
+        'options' => $options,
     ]);
+}
+
+function enumField(array $props): EnumField
+{
+    return new EnumField(...['name' => 'enum', 'type' => 'enum', ...$props]);
 }

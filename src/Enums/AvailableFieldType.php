@@ -23,16 +23,6 @@ enum AvailableFieldType: string
         };
     }
 
-    public function toValue(): string
-    {
-        return match ($this->value) {
-            'checkboxes',
-            'multiselect',
-            'tags' => 'array',
-            default => 'string',
-        };
-    }
-
     public static function guess($type): string
     {
         return match ($type) {

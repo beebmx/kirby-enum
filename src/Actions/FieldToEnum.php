@@ -3,8 +3,13 @@
 namespace Beebmx\KirbyEnum\Actions;
 
 use Beebmx\KirbyEnum\Exceptions\InvalidEnumException;
+use Kirby\Blueprint\Blueprint;
+use Kirby\Cms\App;
+use Kirby\Cms\Fieldsets;
+use Kirby\Cms\File;
 use Kirby\Cms\Page;
 use Kirby\Cms\Site;
+use Kirby\Cms\User;
 use Kirby\Content\Field;
 use Kirby\Toolkit\Str;
 use ReflectionEnum;
@@ -18,6 +23,10 @@ class FieldToEnum
      */
     public function __invoke(Field $field): ?UnitEnum
     {
+        if ($field->isEmpty()) {
+            return null;
+        }
+
         $blueprint = $this->getField($field->parent(), $field);
 
         if ($blueprint === null) {
@@ -27,21 +36,87 @@ class FieldToEnum
         return $this->getCaseBy($blueprint['enum'] ?? null, $field->value);
     }
 
-    protected function getField(Page|Site|null $page, Field $field): ?array
+    public function getField(Page|Site|File|User|null $page, Field $field): ?array
     {
         if ($page === null) {
             return null;
         }
 
-        return array_find($page->blueprint()->fields(), function ($value, $key) use ($field) {
-            return Str::lower($key) === Str::lower($field->key());
+        return $this->findField($page->blueprint()->fields(), Str::lower($field->key()));
+    }
+
+    protected function findField(array $fields, string $key, array $parents = []): ?array
+    {
+        $fields = array_map(fn ($props) => $this->extend($props), $fields);
+
+        if (in_array($fields, $parents, true)) {
+            return null;
+        }
+
+        $field = array_find($fields, function ($value, $name) use ($key) {
+            return Str::lower($name) === $key && isset($value['enum']);
         });
+
+        if ($field !== null) {
+            return $field;
+        }
+
+        foreach ($fields as $props) {
+            foreach ($this->getNestedFields($props) as $nested) {
+                if ($field = $this->findField($nested, $key, [...$parents, $fields])) {
+                    return $field;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    protected function getNestedFields(array $props): array
+    {
+        $nested = [$props['fields'] ?? []];
+
+        foreach ($props['tabs'] ?? [] as $tab) {
+            $nested[] = $this->extend($tab)['fields'] ?? [];
+        }
+
+        if (isset($props['settings'])) {
+            $nested = [...$nested, ...$this->getNestedFields($this->extend($props['settings']))];
+        }
+
+        foreach ($this->getFieldsets($props) as $type => $fieldset) {
+            $fieldset = match (true) {
+                is_int($type) && is_string($fieldset) => 'blocks/'.$fieldset,
+                $fieldset === true => 'blocks/'.$type,
+                default => $fieldset,
+            };
+
+            $nested = [...$nested, ...$this->getNestedFields($this->extend($fieldset))];
+        }
+
+        return array_filter($nested, fn ($fields) => is_array($fields) && $fields !== []);
+    }
+
+    protected function getFieldsets(array $props): array
+    {
+        if (isset($props['fieldsets']) || ! in_array($props['type'] ?? null, ['blocks', 'layout'], true)) {
+            return $props['fieldsets'] ?? [];
+        }
+
+        return App::instance()->option('blocks.fieldsets', Fieldsets::DEFAULT);
+    }
+
+    protected function extend(mixed $props): array
+    {
+        return is_array($props) || is_string($props)
+            ? Blueprint::extend($props)
+            : [];
     }
 
     /**
      * @throws InvalidEnumException|ReflectionException
      */
-    protected function getCaseBy(?string $enum, string|int $value): ?UnitEnum
+    public function getCaseBy(?string $enum, string|int $value): ?UnitEnum
     {
         if ($enum === null) {
             return null;
@@ -65,11 +140,11 @@ class FieldToEnum
     /**
      * @throws ReflectionException
      */
-    protected function getCaseFrom(ReflectionEnum $enum, string|int $value): UnitEnum
+    protected function getCaseFrom(ReflectionEnum $enum, string|int $value): ?UnitEnum
     {
         return $enum->implementsInterface('BackedEnum')
             ? $enum
-                ->getMethod('from')
+                ->getMethod('tryFrom')
                 ->invoke(null, $value)
             : array_find(
                 $enum->getMethod('cases')->invoke(null),
