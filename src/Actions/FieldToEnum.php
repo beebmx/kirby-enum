@@ -142,6 +142,14 @@ class FieldToEnum
      */
     protected function getCaseFrom(ReflectionEnum $enum, string|int $value): ?UnitEnum
     {
+        if ((string) $enum->getBackingType() === 'int') {
+            $value = filter_var($value, FILTER_VALIDATE_INT);
+
+            if ($value === false) {
+                return null;
+            }
+        }
+
         return $enum->implementsInterface('BackedEnum')
             ? $enum
                 ->getMethod('tryFrom')

@@ -2,6 +2,12 @@
 
 All notable changes to `Enum` will be documented in this file.
 
+## 2.2.0 - 2026-12-24
+
+- Add an AI skill in `.ai/skills/kirby-enum`
+- Fix `toCases()` returning an empty array for `checkboxes` with a `separator`, Kirby always stores them with commas
+- Fix `toCase()` and `toCases()` throwing a `TypeError` in `int` enums when the value is not an integer
+
 ## 2.1.0 - 2026-11-29
 
 - Add `toCase()` and `toCases()` field methods

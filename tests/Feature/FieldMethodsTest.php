@@ -87,6 +87,8 @@ it('returns null for values that are not cases of the enum', function (string $e
 })->with([
     [Status::class, 'removed'],
     [StatusInt::class, '9'],
+    [StatusInt::class, 'removed'],
+    [StatusInt::class, '1.5'],
     [StatusPlain::class, 'Removed'],
 ]);
 
@@ -101,8 +103,18 @@ it('returns the enum cases of fields with multiple values', function (string $as
     ['multiselect', 'draft, published'],
     ['tags', 'draft, published'],
     ['tags', 'draft; published', ['separator' => ';']],
+    ['multiselect', 'draft; published', ['separator' => ';']],
+    ['checkboxes', 'draft, published', ['separator' => ';']],
     ['checkboxes', 'draft, removed, published'],
 ]);
+
+it('skips the values that are not integers in int enums', function () {
+    $page = enumPage([
+        'levels' => ['type' => 'enum', 'enum' => StatusInt::class, 'as' => 'checkboxes'],
+    ], ['levels' => '0, removed, 1']);
+
+    expect($page->levels()->toCases())->toBe([StatusInt::Draft, StatusInt::Published]);
+});
 
 it('returns the enum cases of nested fields with multiple values', function () {
     $page = enumPage([

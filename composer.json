@@ -3,7 +3,7 @@
   "description": "Enum adds the ability to display and set enumeration content in the panel.",
   "license": "MIT",
   "type": "kirby-plugin",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "keywords": [
     "enum",
     "enums",
